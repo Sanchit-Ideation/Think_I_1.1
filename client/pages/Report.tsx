@@ -2668,6 +2668,17 @@ export default function Report() {
                       score: 85,
                       feedback: "Good at evaluating technical skills",
                     },
+                    {
+                      metric: "On-time Start %",
+                      score: selectedInterviewer.on_time_start,
+                      feedback: selectedInterviewer.on_time_start >= 95
+                        ? "Excellent punctuality - consistently starts on time"
+                        : selectedInterviewer.on_time_start >= 90
+                        ? "Good punctuality - usually starts on time"
+                        : selectedInterviewer.on_time_start >= 80
+                        ? "Fair punctuality - occasional delays"
+                        : "Needs improvement - frequent delays",
+                    },
                   ].map((item, index) => (
                     <div key={index} className="p-3 bg-muted rounded-lg">
                       <div className="flex items-center justify-between mb-2">
