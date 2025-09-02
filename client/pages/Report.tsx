@@ -420,6 +420,10 @@ export default function Report() {
   const [showTemplateDetail, setShowTemplateDetail] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [pendingEvaluationFilter, setPendingEvaluationFilter] = useState(false);
+  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [dateFilter, setDateFilter] = useState("30");
+  const [customDateRange, setCustomDateRange] = useState({ start: "", end: "" });
 
   // Filter and sort candidates
   const getFilteredCandidates = () => {
