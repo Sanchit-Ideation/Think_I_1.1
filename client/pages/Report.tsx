@@ -422,7 +422,7 @@ export default function Report() {
   const [pendingEvaluationFilter, setPendingEvaluationFilter] = useState(false);
   const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [dateFilter, setDateFilter] = useState("30");
+  const [dateFilter, setDateFilter] = useState("all");
   const [customDateRange, setCustomDateRange] = useState({ start: "", end: "" });
 
   // Filter and sort candidates
@@ -656,7 +656,7 @@ export default function Report() {
                     onChange={(e) => setSelectedDepartments(e.target.value ? [e.target.value] : [])}
                     className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[150px] appearance-none cursor-pointer"
                   >
-                    <option value="">🏢 All Departments</option>
+                    <option value="">��� All Departments</option>
                     <option value="Engineering">🔧 Engineering</option>
                     <option value="Product">📱 Product</option>
                     <option value="Design">🎨 Design</option>
