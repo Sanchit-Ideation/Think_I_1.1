@@ -1252,141 +1252,140 @@ export default function Report() {
                     <h4 className="font-medium text-foreground">
                       Core Competency Analysis
                     </h4>
-                    <div className="bg-gradient-to-br from-blue-50/50 to-purple-50/50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-xl p-8 border border-blue-200/30 dark:border-blue-800/30">
+                    <div className="bg-white dark:bg-gray-900/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
                       <h5 className="font-semibold text-foreground mb-6 text-center text-lg">
                         Core Competency Analysis
                       </h5>
-                      <div className="h-96">
+                      <div className="h-80">
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart
                             data={[
                               {
-                                competency: "Communication\nClarity",
+                                competency: "Communication",
                                 required: 8.0,
                                 ai_score: 7.5,
                                 interviewer_score: 7.8,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Cognitive Thinking\n& Reasoning",
+                                competency: "Cognitive Thinking",
                                 required: 9.0,
                                 ai_score: 8.2,
                                 interviewer_score: 8.0,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Technical/Domain\nExpertise",
+                                competency: "Technical Skills",
                                 required: 8.5,
                                 ai_score: 7.8,
                                 interviewer_score: 8.1,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Adaptability &\nLearning Agility",
+                                competency: "Adaptability",
                                 required: 7.0,
                                 ai_score: 8.1,
                                 interviewer_score: 7.9,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Execution\nOwnership",
+                                competency: "Execution",
                                 required: 8.0,
                                 ai_score: 7.3,
                                 interviewer_score: 7.6,
                                 fullMark: 10,
                               },
                             ]}
+                            margin={{ top: 40, right: 40, bottom: 40, left: 40 }}
                           >
                             <PolarGrid
-                              stroke="hsl(var(--border))"
+                              stroke="#e5e7eb"
                               strokeWidth={1}
-                              strokeOpacity={0.6}
                             />
                             <PolarAngleAxis
                               dataKey="competency"
                               tick={{
-                                fontSize: 11,
-                                fill: "hsl(var(--foreground))",
-                                fontWeight: 500,
+                                fontSize: 13,
+                                fill: "#374151",
+                                fontWeight: 600,
                               }}
-                              className="text-center"
                             />
                             <PolarRadiusAxis
                               angle={90}
                               domain={[0, 10]}
                               tick={{
-                                fontSize: 10,
-                                fill: "hsl(var(--muted-foreground))",
+                                fontSize: 11,
+                                fill: "#6b7280",
                               }}
                               tickCount={6}
-                              stroke="hsl(var(--muted-foreground))"
-                              strokeOpacity={0.5}
+                              stroke="#9ca3af"
+                              strokeOpacity={0.7}
                             />
                             <Radar
                               name="Required"
                               dataKey="required"
-                              stroke="#10b981"
-                              fill="#10b981"
-                              fillOpacity={0.05}
+                              stroke="#059669"
+                              fill="none"
                               strokeWidth={3}
-                              strokeDasharray="8 4"
-                              dot={{ fill: "#10b981", strokeWidth: 2, r: 4 }}
+                              strokeDasharray="6 3"
+                              dot={{ fill: "#059669", strokeWidth: 2, r: 5 }}
                             />
                             <Radar
                               name="AI Score"
                               dataKey="ai_score"
-                              stroke="#8b5cf6"
-                              fill="#8b5cf6"
-                              fillOpacity={0.15}
+                              stroke="#7c3aed"
+                              fill="#7c3aed"
+                              fillOpacity={0.1}
                               strokeWidth={3}
-                              dot={{ fill: "#8b5cf6", strokeWidth: 2, r: 4 }}
+                              dot={{ fill: "#7c3aed", strokeWidth: 2, r: 5 }}
                             />
                             <Radar
                               name="Interviewer Score"
                               dataKey="interviewer_score"
-                              stroke="#3b82f6"
-                              fill="#3b82f6"
+                              stroke="#2563eb"
+                              fill="#2563eb"
                               fillOpacity={0.1}
                               strokeWidth={3}
-                              dot={{ fill: "#3b82f6", strokeWidth: 2, r: 4 }}
+                              dot={{ fill: "#2563eb", strokeWidth: 2, r: 5 }}
                             />
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: "hsl(var(--card))",
-                                border: "1px solid hsl(var(--border))",
-                                borderRadius: "12px",
-                                fontSize: "12px",
-                                boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+                                backgroundColor: "white",
+                                border: "1px solid #e5e7eb",
+                                borderRadius: "8px",
+                                fontSize: "13px",
+                                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
                                 padding: "12px",
                               }}
                               labelStyle={{
-                                color: "hsl(var(--foreground))",
+                                color: "#374151",
                                 fontWeight: "600",
-                                marginBottom: "4px",
+                                marginBottom: "6px",
                               }}
                             />
                           </RadarChart>
                         </ResponsiveContainer>
                       </div>
-                      <div className="flex justify-center space-x-8 mt-6">
-                        <div className="flex items-center space-x-3">
-                          <div className="relative">
-                            <div className="w-6 h-2 bg-emerald-500 rounded-full border-2 border-emerald-500"
-                                 style={{ background: "repeating-linear-gradient(90deg, #10b981 0, #10b981 8px, transparent 8px, transparent 12px)" }} />
-                          </div>
-                          <span className="text-sm font-medium text-foreground">
+                      <div className="flex justify-center flex-wrap gap-6 mt-6">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-3 border-2 border-emerald-600 rounded-sm"
+                               style={{
+                                 background: "repeating-linear-gradient(90deg, #059669 0, #059669 6px, transparent 6px, transparent 9px)",
+                                 borderStyle: "dashed"
+                               }} />
+                          <span className="text-sm font-semibold text-gray-700">
                             Required
                           </span>
                         </div>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-6 h-2 bg-violet-500 rounded-full" />
-                          <span className="text-sm font-medium text-foreground">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-3 bg-violet-600 rounded-sm" />
+                          <span className="text-sm font-semibold text-gray-700">
                             AI Score
                           </span>
                         </div>
-                        <div className="flex items-center space-x-3">
-                          <div className="w-6 h-2 bg-blue-500 rounded-full" />
-                          <span className="text-sm font-medium text-foreground">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-3 bg-blue-600 rounded-sm" />
+                          <span className="text-sm font-semibold text-gray-700">
                             Interviewer Score
                           </span>
                         </div>
