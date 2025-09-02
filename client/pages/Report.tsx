@@ -611,6 +611,70 @@ export default function Report() {
                     className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
+
+                {/* Department Filter */}
+                <select
+                  multiple
+                  value={selectedDepartments}
+                  onChange={(e) => setSelectedDepartments(Array.from(e.target.selectedOptions, option => option.value))}
+                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary min-w-[140px]"
+                >
+                  <option value="">All Departments</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Product">Product</option>
+                  <option value="Design">Design</option>
+                  <option value="Data">Data</option>
+                  <option value="Marketing">Marketing</option>
+                </select>
+
+                {/* Role Filter */}
+                <select
+                  multiple
+                  value={selectedRoles}
+                  onChange={(e) => setSelectedRoles(Array.from(e.target.selectedOptions, option => option.value))}
+                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary min-w-[140px]"
+                >
+                  <option value="">All Roles</option>
+                  <option value="Developer">Developer</option>
+                  <option value="Sr. PM">Sr. PM</option>
+                  <option value="Sr. UI Designer">Sr. UI Designer</option>
+                  <option value="Sr. Data Analyst">Sr. Data Analyst</option>
+                  <option value="Sr. Marketing Manager">Sr. Marketing Manager</option>
+                  <option value="QA Lead">QA Lead</option>
+                  <option value="Sr. Business Analyst">Sr. Business Analyst</option>
+                </select>
+
+                {/* Date Filter */}
+                <select
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="all">All Time</option>
+                  <option value="15">Last 15 days</option>
+                  <option value="30">Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+
+                {/* Custom Date Range */}
+                {dateFilter === "custom" && (
+                  <>
+                    <input
+                      type="date"
+                      value={customDateRange.start}
+                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, start: e.target.value }))}
+                      className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                    <input
+                      type="date"
+                      value={customDateRange.end}
+                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, end: e.target.value }))}
+                      className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </>
+                )}
+
                 <div
                   onClick={() => setPendingEvaluationFilter(!pendingEvaluationFilter)}
                   className={`px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors ${
@@ -621,19 +685,7 @@ export default function Report() {
                 >
                   {pendingEvaluationFilter ? "✓ " : ""}Pending Evaluation
                 </div>
-                <select
-                  value={topFilter}
-                  onChange={(e) => setTopFilter(e.target.value)}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="all">All Candidates</option>
-                  <option value="3">Top 3</option>
-                  <option value="5">Top 5</option>
-                  <option value="7">Top 7</option>
-                  <option value="10">Top 10</option>
-                  <option value="50">Top 50</option>
-                  <option value="100">Top 100</option>
-                </select>
+
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
@@ -641,7 +693,6 @@ export default function Report() {
                 >
                   <option value="overall_score">Sort by Overall Score</option>
                   <option value="date">Sort by Date</option>
-                  <option value="integrity">Sort by Integrity</option>
                 </select>
 
                 {/* View Toggle */}
