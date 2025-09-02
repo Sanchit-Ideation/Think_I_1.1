@@ -439,7 +439,32 @@ export default function Report() {
         // Pending evaluation filter
         const matchesPendingFilter = pendingEvaluationFilter ? candidate.status === "Interviewed" : true;
 
-        return matchesSearch && matchesPendingFilter;
+        // Department filter
+        const matchesDepartment = selectedDepartments.length === 0 || selectedDepartments.includes(candidate.department);
+
+        // Role filter
+        const matchesRole = selectedRoles.length === 0 || selectedRoles.includes(candidate.applied_role);
+
+        // Date filter
+        const candidateDate = new Date(candidate.interview_date);
+        const now = new Date();
+        let matchesDate = true;
+
+        if (dateFilter === "custom" && (customDateRange.start || customDateRange.end)) {
+          if (customDateRange.start) {
+            matchesDate = matchesDate && candidateDate >= new Date(customDateRange.start);
+          }
+          if (customDateRange.end) {
+            matchesDate = matchesDate && candidateDate <= new Date(customDateRange.end);
+          }
+        } else if (dateFilter !== "all") {
+          const days = parseInt(dateFilter);
+          const filterDate = new Date();
+          filterDate.setDate(now.getDate() - days);
+          matchesDate = candidateDate >= filterDate;
+        }
+
+        return matchesSearch && matchesPendingFilter && matchesDepartment && matchesRole && matchesDate;
       }
     );
 
@@ -453,8 +478,6 @@ export default function Report() {
             new Date(b.interview_date).getTime() -
             new Date(a.interview_date).getTime()
           );
-        case "integrity":
-          return b.integrity_score - a.integrity_score;
         default:
           return b.overall_score - a.overall_score;
       }
