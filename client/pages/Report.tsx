@@ -596,129 +596,149 @@ export default function Report() {
         <div className="space-y-8">
           {/* Candidate Performance Table */}
           <div className="bg-card border border-border rounded-xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">
-                Candidate Overview
-              </h3>
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 min-w-[250px]">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Candidate Overview
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mt-1">
+                  {getFilteredCandidates().length} candidates found
+                </p>
+              </div>
+
+              {/* View Toggle */}
+              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+                <button
+                  onClick={() => setViewMode("card")}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === "card"
+                      ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  <BarChart3 className="w-4 h-4 inline mr-2" />
+                  Cards
+                </button>
+                <button
+                  onClick={() => setViewMode("sheet")}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === "sheet"
+                      ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
+                >
+                  <FileText className="w-4 h-4 inline mr-2" />
+                  Sheet
+                </button>
+              </div>
+            </div>
+
+            {/* Modern Filter Bar */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 mb-8">
+              <div className="flex flex-wrap items-center gap-4">
+                {/* Search */}
+                <div className="relative flex-1 min-w-[280px]">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <input
                     type="text"
-                    placeholder="Search candidates..."
+                    placeholder="Search by name, email, or role..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
 
                 {/* Department Filter */}
-                <select
-                  multiple
-                  value={selectedDepartments}
-                  onChange={(e) => setSelectedDepartments(Array.from(e.target.selectedOptions, option => option.value))}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary min-w-[140px]"
-                >
-                  <option value="">All Departments</option>
-                  <option value="Engineering">Engineering</option>
-                  <option value="Product">Product</option>
-                  <option value="Design">Design</option>
-                  <option value="Data">Data</option>
-                  <option value="Marketing">Marketing</option>
-                </select>
-
-                {/* Role Filter */}
-                <select
-                  multiple
-                  value={selectedRoles}
-                  onChange={(e) => setSelectedRoles(Array.from(e.target.selectedOptions, option => option.value))}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary min-w-[140px]"
-                >
-                  <option value="">All Roles</option>
-                  <option value="Developer">Developer</option>
-                  <option value="Sr. PM">Sr. PM</option>
-                  <option value="Sr. UI Designer">Sr. UI Designer</option>
-                  <option value="Sr. Data Analyst">Sr. Data Analyst</option>
-                  <option value="Sr. Marketing Manager">Sr. Marketing Manager</option>
-                  <option value="QA Lead">QA Lead</option>
-                  <option value="Sr. Business Analyst">Sr. Business Analyst</option>
-                </select>
-
-                {/* Date Filter */}
-                <select
-                  value={dateFilter}
-                  onChange={(e) => setDateFilter(e.target.value)}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="all">All Time</option>
-                  <option value="15">Last 15 days</option>
-                  <option value="30">Last 30 days</option>
-                  <option value="90">Last 90 days</option>
-                  <option value="custom">Custom Range</option>
-                </select>
-
-                {/* Custom Date Range */}
-                {dateFilter === "custom" && (
-                  <>
-                    <input
-                      type="date"
-                      value={customDateRange.start}
-                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, start: e.target.value }))}
-                      className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                    <input
-                      type="date"
-                      value={customDateRange.end}
-                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, end: e.target.value }))}
-                      className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                  </>
-                )}
-
-                <div
-                  onClick={() => setPendingEvaluationFilter(!pendingEvaluationFilter)}
-                  className={`px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors ${
-                    pendingEvaluationFilter
-                      ? "bg-yellow-500/20 text-yellow-800 border border-yellow-500/30"
-                      : "bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20"
-                  }`}
-                >
-                  {pendingEvaluationFilter ? "✓ " : ""}Pending Evaluation
+                <div className="relative">
+                  <select
+                    value={selectedDepartments[0] || ""}
+                    onChange={(e) => setSelectedDepartments(e.target.value ? [e.target.value] : [])}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[150px] appearance-none cursor-pointer"
+                  >
+                    <option value="">🏢 All Departments</option>
+                    <option value="Engineering">🔧 Engineering</option>
+                    <option value="Product">📱 Product</option>
+                    <option value="Design">🎨 Design</option>
+                    <option value="Data">📊 Data</option>
+                    <option value="Marketing">📢 Marketing</option>
+                  </select>
                 </div>
 
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="overall_score">Sort by Overall Score</option>
-                  <option value="date">Sort by Date</option>
-                </select>
+                {/* Role Filter */}
+                <div className="relative">
+                  <select
+                    value={selectedRoles[0] || ""}
+                    onChange={(e) => setSelectedRoles(e.target.value ? [e.target.value] : [])}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[180px] appearance-none cursor-pointer"
+                  >
+                    <option value="">👥 All Roles</option>
+                    <option value="Developer">👨‍💻 Developer</option>
+                    <option value="Sr. PM">👑 Sr. PM</option>
+                    <option value="Sr. UI Designer">🎨 Sr. UI Designer</option>
+                    <option value="Sr. Data Analyst">📈 Sr. Data Analyst</option>
+                    <option value="Sr. Marketing Manager">📣 Sr. Marketing Manager</option>
+                    <option value="QA Lead">🧪 QA Lead</option>
+                    <option value="Sr. Business Analyst">📋 Sr. Business Analyst</option>
+                  </select>
+                </div>
 
-                {/* View Toggle */}
-                <div className="flex items-center bg-muted rounded-lg p-1">
-                  <button
-                    onClick={() => setViewMode("card")}
-                    className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                      viewMode === "card"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
+                {/* Date Filter */}
+                <div className="relative">
+                  <select
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px] appearance-none cursor-pointer"
                   >
-                    <BarChart3 className="w-4 h-4 inline mr-1" />
-                    Cards
-                  </button>
-                  <button
-                    onClick={() => setViewMode("sheet")}
-                    className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                      viewMode === "sheet"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <FileText className="w-4 h-4 inline mr-1" />
-                    Sheet
-                  </button>
+                    <option value="all">📅 All Time</option>
+                    <option value="15">📅 Last 15 days</option>
+                    <option value="30">📅 Last 30 days</option>
+                    <option value="90">📅 Last 90 days</option>
+                  </select>
+                </div>
+
+                {/* Pending Filter Toggle */}
+                <button
+                  onClick={() => setPendingEvaluationFilter(!pendingEvaluationFilter)}
+                  className={`px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center space-x-2 ${
+                    pendingEvaluationFilter
+                      ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-2 border-amber-300 dark:border-amber-600"
+                      : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                  }`}
+                >
+                  <span>⏳</span>
+                  <span>{pendingEvaluationFilter ? "✓ " : ""}Pending</span>
+                </button>
+              </div>
+
+              {/* Sort Options */}
+              <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+                <div className="flex items-center space-x-4">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Sort by:</span>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => setSortBy("overall_score")}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+                        sortBy === "overall_score"
+                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600"
+                          : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                      }`}
+                    >
+                      <span>🏆</span>
+                      <span>Score</span>
+                    </button>
+                    <button
+                      onClick={() => setSortBy("date")}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+                        sortBy === "date"
+                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600"
+                          : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                      }`}
+                    >
+                      <span>📅</span>
+                      <span>Date</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
