@@ -622,204 +622,113 @@ export default function Report() {
                 {getFilteredCandidates().map((candidate, index) => (
                   <div
                     key={index}
-                    className="bg-card border border-border rounded-xl p-6 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer"
+                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-5 hover:shadow-xl hover:border-primary/40 transition-all duration-300 cursor-pointer group"
                     onClick={() => {
                       setSelectedCandidate(candidate);
                       setShowCandidateDetail(true);
                       setCandidateReportTab("summary");
                     }}
                   >
-                    {/* Header with Avatar and Status */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-sm">
-                          <span className="text-white text-sm font-bold">
-                            {candidate.candidate_name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </span>
+                    {/* Header with Photo and Status */}
+                    <div className="flex items-start justify-between mb-5">
+                      <div className="flex items-center space-x-4">
+                        <div className="relative">
+                          <img
+                            src="https://images.pexels.com/photos/6942776/pexels-photo-6942776.jpeg"
+                            alt="Candidate profile"
+                            className="w-14 h-14 rounded-full object-cover border-2 border-gray-100 dark:border-gray-700"
+                          />
+                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
                         </div>
                         <div>
-                          <h3 className="font-semibold text-foreground">
+                          <h3 className="font-semibold text-gray-900 dark:text-white text-base">
                             {candidate.candidate_name}
                           </h3>
-                          <p className="text-xs text-muted-foreground">
-                            ID: {candidate.candidate_id}
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {candidate.applied_role}
                           </p>
                           {candidate.status === "Interviewed" && (
-                            <span className="inline-block px-2 py-1 bg-orange-500/10 text-orange-600 text-xs rounded-full mt-1">
-                              Pending Evaluation
+                            <span className="inline-flex items-center px-2 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs rounded-full mt-1">
+                              Pending Review
                             </span>
                           )}
                         </div>
                       </div>
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${
                           candidate.suggestion === "Highly Recommended"
-                            ? "bg-green-500/10 text-green-600"
+                            ? "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-700"
                             : candidate.suggestion === "Recommended"
-                              ? "bg-blue-500/10 text-blue-600"
+                              ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-700"
                               : candidate.suggestion === "Consider"
-                                ? "bg-yellow-500/10 text-yellow-600"
-                                : "bg-red-500/10 text-red-600"
+                                ? "bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-200 dark:border-yellow-700"
+                                : "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-200 dark:border-red-700"
                         }`}
                       >
                         {candidate.suggestion}
                       </span>
                     </div>
 
-                    {/* Contact & Basic Info */}
-                    <div className="space-y-2 mb-4">
+                    {/* Contact Info */}
+                    <div className="space-y-2 mb-5">
                       <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Email:
+                        <span className="text-sm text-gray-500 dark:text-gray-400">
+                          📧
                         </span>
-                        <span className="text-xs text-foreground truncate">
+                        <span className="text-sm text-gray-700 dark:text-gray-300 truncate">
                           {candidate.email}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Applied:
-                        </span>
-                        <span className="text-xs text-foreground font-medium">
-                          {candidate.applied_role}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Exp:
-                        </span>
-                        <span className="text-xs text-foreground">
-                          {candidate.experience} years
                         </span>
                       </div>
                     </div>
 
-                    {/* Interview Details */}
-                    <div className="bg-muted rounded-lg p-3 mb-4">
-                      <div className="grid grid-cols-2 gap-2 text-xs">
+                    {/* Interview Summary */}
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-4">
+                      <div className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <span className="text-muted-foreground">
-                            Interviewer:
-                          </span>
-                          <p className="font-medium text-foreground">
+                          <span className="text-gray-500 dark:text-gray-400 block">Interviewer</span>
+                          <p className="font-medium text-gray-900 dark:text-white">
                             {candidate.interviewer}
                           </p>
                         </div>
                         <div>
-                          <span className="text-muted-foreground">
-                            Duration:
-                          </span>
-                          <p className="font-medium text-foreground">
+                          <span className="text-gray-500 dark:text-gray-400 block">Duration</span>
+                          <p className="font-medium text-gray-900 dark:text-white">
                             {candidate.duration} hrs
                           </p>
                         </div>
-                        <div className="col-span-2">
-                          <span className="text-muted-foreground">Date:</span>
-                          <p className="font-medium text-foreground">
-                            {candidate.interview_date}
-                          </p>
-                        </div>
                       </div>
                     </div>
 
-                    {/* Scores Section */}
-                    <div className="space-y-3 mb-4">
-                      {/* Overall Score */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-foreground">
-                            Overall Score
-                          </span>
-                          <span className="text-xs font-bold text-primary">
-                            {candidate.overall_score}
-                          </span>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              candidate.overall_score >= 90
-                                ? "bg-green-500"
-                                : candidate.overall_score >= 80
-                                  ? "bg-blue-500"
-                                  : candidate.overall_score >= 70
-                                    ? "bg-yellow-500"
-                                    : "bg-red-500"
-                            }`}
-                            style={{ width: `${candidate.overall_score}%` }}
-                          />
-                        </div>
+                    {/* Overall Score */}
+                    <div className="mb-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                          Overall Score
+                        </span>
+                        <span className="text-lg font-bold text-primary">
+                          {candidate.overall_score}
+                        </span>
                       </div>
-
-                      {/* Integrity Score */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-foreground">
-                            Integrity Score
-                          </span>
-                          <span className="text-xs font-bold text-green-600">
-                            {candidate.integrity_score}
-                          </span>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              candidate.integrity_score >= 85
-                                ? "bg-green-500"
-                                : candidate.integrity_score >= 70
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
+                        <div
+                          className={`h-2.5 rounded-full transition-all duration-500 ${
+                            candidate.overall_score >= 90
+                              ? "bg-green-500"
+                              : candidate.overall_score >= 80
+                                ? "bg-blue-500"
+                                : candidate.overall_score >= 70
                                   ? "bg-yellow-500"
                                   : "bg-red-500"
-                            }`}
-                            style={{ width: `${candidate.integrity_score}%` }}
-                          />
-                        </div>
+                          }`}
+                          style={{ width: `${candidate.overall_score}%` }}
+                        />
                       </div>
                     </div>
 
-                    {/* Technical Metrics */}
-                    <div className="flex items-center justify-between pt-3 border-t border-border">
-                      <div className="flex items-center space-x-4">
-                        {/* Connection Issues */}
-                        <div className="text-center">
-                          <div
-                            className={`text-xs font-bold ${
-                              parseInt(candidate.connect_disconnect) > 2
-                                ? "text-red-600"
-                                : "text-green-600"
-                            }`}
-                          >
-                            {candidate.connect_disconnect}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">
-                            Disconnects
-                          </div>
-                        </div>
-
-                        {/* UFM Count */}
-                        <div className="text-center">
-                          <div
-                            className={`text-xs font-bold cursor-help ${
-                              parseInt(candidate.ufm_count) > 0
-                                ? "text-red-600"
-                                : "text-green-600"
-                            }`}
-                            title={candidate.ufm_list.join(", ")}
-                          >
-                            {candidate.ufm_count}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">
-                            UFM
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* View Details Button */}
-                      <button className="px-3 py-1 bg-primary text-primary-foreground rounded-md text-xs font-medium hover:bg-primary/90 transition-colors">
-                        View Details
-                      </button>
-                    </div>
+                    {/* View Details Button */}
+                    <button className="w-full mt-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all duration-200 group-hover:shadow-lg">
+                      View Full Report
+                    </button>
                   </div>
                 ))}
               </div>
