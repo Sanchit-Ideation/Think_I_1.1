@@ -66,9 +66,13 @@ const candidateOverview = [
     company: "TCS",
     experience: "3",
     applied_role: "Sr. PM",
+    department: "Product",
     interviewer_id: "99",
     interviewer: "Ajay Srivastva",
+    interviewer_department: "Product",
     interview_date: "01/08/2025 11:00:00",
+    scheduled_date: "August 1, 2025",
+    scheduled_time: "11:00 AM",
     duration: "1",
     connect_disconnect: "3",
     ufm_count: "1",
@@ -88,9 +92,13 @@ const candidateOverview = [
     company: "CISCO",
     experience: "1",
     applied_role: "Developer",
+    department: "Engineering",
     interviewer_id: "47",
     interviewer: "Payal Jha",
+    interviewer_department: "Engineering",
     interview_date: "29/07/2025 14:00:22",
+    scheduled_date: "July 29, 2025",
+    scheduled_time: "2:00 PM",
     duration: "1.5",
     connect_disconnect: "0",
     ufm_count: "3",
@@ -116,9 +124,13 @@ const candidateOverview = [
     company: "Wipro",
     experience: "5",
     applied_role: "Sr. UI Designer",
+    department: "Design",
     interviewer_id: "23",
     interviewer: "Vikram Mehta",
+    interviewer_department: "Design",
     interview_date: "28/07/2025 10:30:15",
+    scheduled_date: "July 28, 2025",
+    scheduled_time: "10:30 AM",
     duration: "1.2",
     connect_disconnect: "1",
     ufm_count: "0",
@@ -138,9 +150,13 @@ const candidateOverview = [
     company: "Infosys",
     experience: "2",
     applied_role: "Sr. Data Analyst",
+    department: "Data",
     interviewer_id: "15",
     interviewer: "Sneha Patel",
+    interviewer_department: "Data",
     interview_date: "27/07/2025 15:45:30",
+    scheduled_date: "July 27, 2025",
+    scheduled_time: "3:45 PM",
     duration: "0.8",
     connect_disconnect: "5",
     ufm_count: "2",
@@ -160,9 +176,13 @@ const candidateOverview = [
     company: "HCL",
     experience: "4",
     applied_role: "Sr. Marketing Manager",
+    department: "Marketing",
     interviewer_id: "88",
     interviewer: "Rajesh Khanna",
+    interviewer_department: "Marketing",
     interview_date: "26/07/2025 09:15:45",
+    scheduled_date: "July 26, 2025",
+    scheduled_time: "9:15 AM",
     duration: "1.3",
     connect_disconnect: "2",
     ufm_count: "1",
@@ -182,9 +202,13 @@ const candidateOverview = [
     company: "Tech Mahindra",
     experience: "6",
     applied_role: "QA Lead",
+    department: "Engineering",
     interviewer_id: "67",
     interviewer: "Meera Sharma",
+    interviewer_department: "Engineering",
     interview_date: "25/07/2025 16:20:10",
+    scheduled_date: "July 25, 2025",
+    scheduled_time: "4:20 PM",
     duration: "1.1",
     connect_disconnect: "1",
     ufm_count: "4",
@@ -209,9 +233,13 @@ const candidateOverview = [
     company: "Accenture",
     experience: "7",
     applied_role: "Sr. Business Analyst",
+    department: "Product",
     interviewer_id: "34",
     interviewer: "Arjun Gupta",
+    interviewer_department: "Product",
     interview_date: "24/07/2025 11:30:20",
+    scheduled_date: "July 24, 2025",
+    scheduled_time: "11:30 AM",
     duration: "1.4",
     connect_disconnect: "0",
     ufm_count: "0",
@@ -392,6 +420,10 @@ export default function Report() {
   const [showTemplateDetail, setShowTemplateDetail] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [pendingEvaluationFilter, setPendingEvaluationFilter] = useState(false);
+  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [dateFilter, setDateFilter] = useState("all");
+  const [customDateRange, setCustomDateRange] = useState({ start: "", end: "" });
 
   // Filter and sort candidates
   const getFilteredCandidates = () => {
@@ -407,7 +439,32 @@ export default function Report() {
         // Pending evaluation filter
         const matchesPendingFilter = pendingEvaluationFilter ? candidate.status === "Interviewed" : true;
 
-        return matchesSearch && matchesPendingFilter;
+        // Department filter
+        const matchesDepartment = selectedDepartments.length === 0 || selectedDepartments.includes(candidate.department);
+
+        // Role filter
+        const matchesRole = selectedRoles.length === 0 || selectedRoles.includes(candidate.applied_role);
+
+        // Date filter
+        const candidateDate = new Date(candidate.interview_date);
+        const now = new Date();
+        let matchesDate = true;
+
+        if (dateFilter === "custom" && (customDateRange.start || customDateRange.end)) {
+          if (customDateRange.start) {
+            matchesDate = matchesDate && candidateDate >= new Date(customDateRange.start);
+          }
+          if (customDateRange.end) {
+            matchesDate = matchesDate && candidateDate <= new Date(customDateRange.end);
+          }
+        } else if (dateFilter !== "all") {
+          const days = parseInt(dateFilter);
+          const filterDate = new Date();
+          filterDate.setDate(now.getDate() - days);
+          matchesDate = candidateDate >= filterDate;
+        }
+
+        return matchesSearch && matchesPendingFilter && matchesDepartment && matchesRole && matchesDate;
       }
     );
 
@@ -421,8 +478,6 @@ export default function Report() {
             new Date(b.interview_date).getTime() -
             new Date(a.interview_date).getTime()
           );
-        case "integrity":
-          return b.integrity_score - a.integrity_score;
         default:
           return b.overall_score - a.overall_score;
       }
@@ -541,78 +596,149 @@ export default function Report() {
         <div className="space-y-8">
           {/* Candidate Performance Table */}
           <div className="bg-card border border-border rounded-xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">
-                Candidate Overview
-              </h3>
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 min-w-[250px]">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                  <input
-                    type="text"
-                    placeholder="Search candidates..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                </div>
-                <div
-                  onClick={() => setPendingEvaluationFilter(!pendingEvaluationFilter)}
-                  className={`px-3 py-2 rounded-lg text-sm cursor-pointer transition-colors ${
-                    pendingEvaluationFilter
-                      ? "bg-yellow-500/20 text-yellow-800 border border-yellow-500/30"
-                      : "bg-yellow-500/10 text-yellow-700 hover:bg-yellow-500/20"
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+                  Candidate Overview
+                </h3>
+                <p className="text-gray-500 dark:text-gray-400 mt-1">
+                  {getFilteredCandidates().length} candidates found
+                </p>
+              </div>
+
+              {/* View Toggle */}
+              <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+                <button
+                  onClick={() => setViewMode("card")}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === "card"
+                      ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
-                  {pendingEvaluationFilter ? "✓ " : ""}Pending Evaluation
-                </div>
-                <select
-                  value={topFilter}
-                  onChange={(e) => setTopFilter(e.target.value)}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  <BarChart3 className="w-4 h-4 inline mr-2" />
+                  Cards
+                </button>
+                <button
+                  onClick={() => setViewMode("sheet")}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                    viewMode === "sheet"
+                      ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
+                      : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                  }`}
                 >
-                  <option value="all">All Candidates</option>
-                  <option value="3">Top 3</option>
-                  <option value="5">Top 5</option>
-                  <option value="7">Top 7</option>
-                  <option value="10">Top 10</option>
-                  <option value="50">Top 50</option>
-                  <option value="100">Top 100</option>
-                </select>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="px-3 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                >
-                  <option value="overall_score">Sort by Overall Score</option>
-                  <option value="date">Sort by Date</option>
-                  <option value="integrity">Sort by Integrity</option>
-                </select>
+                  <FileText className="w-4 h-4 inline mr-2" />
+                  Sheet
+                </button>
+              </div>
+            </div>
 
-                {/* View Toggle */}
-                <div className="flex items-center bg-muted rounded-lg p-1">
-                  <button
-                    onClick={() => setViewMode("card")}
-                    className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                      viewMode === "card"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
+            {/* Modern Filter Bar */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 mb-8">
+              <div className="flex flex-wrap items-center gap-4">
+                {/* Search */}
+                <div className="relative flex-1 min-w-[280px]">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Search by name, email, or role..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Department Filter */}
+                <div className="relative">
+                  <select
+                    value={selectedDepartments[0] || ""}
+                    onChange={(e) => setSelectedDepartments(e.target.value ? [e.target.value] : [])}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[150px] appearance-none cursor-pointer"
                   >
-                    <BarChart3 className="w-4 h-4 inline mr-1" />
-                    Cards
-                  </button>
-                  <button
-                    onClick={() => setViewMode("sheet")}
-                    className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                      viewMode === "sheet"
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
+                    <option value="">��� All Departments</option>
+                    <option value="Engineering">🔧 Engineering</option>
+                    <option value="Product">📱 Product</option>
+                    <option value="Design">🎨 Design</option>
+                    <option value="Data">📊 Data</option>
+                    <option value="Marketing">📢 Marketing</option>
+                  </select>
+                </div>
+
+                {/* Role Filter */}
+                <div className="relative">
+                  <select
+                    value={selectedRoles[0] || ""}
+                    onChange={(e) => setSelectedRoles(e.target.value ? [e.target.value] : [])}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[180px] appearance-none cursor-pointer"
                   >
-                    <FileText className="w-4 h-4 inline mr-1" />
-                    Sheet
-                  </button>
+                    <option value="">👥 All Roles</option>
+                    <option value="Developer">👨‍💻 Developer</option>
+                    <option value="Sr. PM">👑 Sr. PM</option>
+                    <option value="Sr. UI Designer">🎨 Sr. UI Designer</option>
+                    <option value="Sr. Data Analyst">📈 Sr. Data Analyst</option>
+                    <option value="Sr. Marketing Manager">📣 Sr. Marketing Manager</option>
+                    <option value="QA Lead">🧪 QA Lead</option>
+                    <option value="Sr. Business Analyst">📋 Sr. Business Analyst</option>
+                  </select>
+                </div>
+
+                {/* Date Filter */}
+                <div className="relative">
+                  <select
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value)}
+                    className="px-4 py-3 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-[140px] appearance-none cursor-pointer"
+                  >
+                    <option value="all">📅 All Time</option>
+                    <option value="15">📅 Last 15 days</option>
+                    <option value="30">📅 Last 30 days</option>
+                    <option value="90">📅 Last 90 days</option>
+                  </select>
+                </div>
+
+                {/* Pending Filter Toggle */}
+                <button
+                  onClick={() => setPendingEvaluationFilter(!pendingEvaluationFilter)}
+                  className={`px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 flex items-center space-x-2 ${
+                    pendingEvaluationFilter
+                      ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-2 border-amber-300 dark:border-amber-600"
+                      : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                  }`}
+                >
+                  <span>⏳</span>
+                  <span>{pendingEvaluationFilter ? "✓ " : ""}Pending</span>
+                </button>
+              </div>
+
+              {/* Sort Options */}
+              <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200 dark:border-gray-600">
+                <div className="flex items-center space-x-4">
+                  <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Sort by:</span>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => setSortBy("overall_score")}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+                        sortBy === "overall_score"
+                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600"
+                          : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                      }`}
+                    >
+                      <span>🏆</span>
+                      <span>Score</span>
+                    </button>
+                    <button
+                      onClick={() => setSortBy("date")}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 ${
+                        sortBy === "date"
+                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-2 border-blue-300 dark:border-blue-600"
+                          : "bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                      }`}
+                    >
+                      <span>📅</span>
+                      <span>Date</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -622,204 +748,100 @@ export default function Report() {
                 {getFilteredCandidates().map((candidate, index) => (
                   <div
                     key={index}
-                    className="bg-card border border-border rounded-xl p-6 hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer"
+                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl p-5 hover:shadow-xl hover:border-primary/40 transition-all duration-300 cursor-pointer group"
                     onClick={() => {
                       setSelectedCandidate(candidate);
                       setShowCandidateDetail(true);
                       setCandidateReportTab("summary");
                     }}
                   >
-                    {/* Header with Avatar and Status */}
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-sm">
-                          <span className="text-white text-sm font-bold">
-                            {candidate.candidate_name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </span>
+                    {/* Header with Photo and Suggestion Score */}
+                    <div className="flex items-start justify-between mb-6">
+                      <div className="flex items-center space-x-4">
+                        <div className="relative">
+                          <img
+                            src="https://images.pexels.com/photos/6942776/pexels-photo-6942776.jpeg"
+                            alt="Candidate profile"
+                            className="w-16 h-16 rounded-full object-cover border-2 border-gray-100 dark:border-gray-700"
+                          />
+                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
                         </div>
                         <div>
-                          <h3 className="font-semibold text-foreground">
+                          <h3 className="font-semibold text-gray-900 dark:text-white text-lg">
                             {candidate.candidate_name}
                           </h3>
-                          <p className="text-xs text-muted-foreground">
-                            ID: {candidate.candidate_id}
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {candidate.applied_role}
                           </p>
                           {candidate.status === "Interviewed" && (
-                            <span className="inline-block px-2 py-1 bg-orange-500/10 text-orange-600 text-xs rounded-full mt-1">
+                            <span className="inline-flex items-center px-2.5 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs rounded-full mt-2 font-medium">
                               Pending Evaluation
                             </span>
                           )}
                         </div>
                       </div>
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          candidate.suggestion === "Highly Recommended"
-                            ? "bg-green-500/10 text-green-600"
-                            : candidate.suggestion === "Recommended"
-                              ? "bg-blue-500/10 text-blue-600"
-                              : candidate.suggestion === "Consider"
-                                ? "bg-yellow-500/10 text-yellow-600"
-                                : "bg-red-500/10 text-red-600"
-                        }`}
-                      >
-                        {candidate.suggestion}
-                      </span>
-                    </div>
-
-                    {/* Contact & Basic Info */}
-                    <div className="space-y-2 mb-4">
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Email:
-                        </span>
-                        <span className="text-xs text-foreground truncate">
-                          {candidate.email}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Applied:
-                        </span>
-                        <span className="text-xs text-foreground font-medium">
-                          {candidate.applied_role}
-                        </span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span className="text-xs text-muted-foreground min-w-[60px]">
-                          Exp:
-                        </span>
-                        <span className="text-xs text-foreground">
-                          {candidate.experience} years
-                        </span>
+                      <div className="text-right">
+                        <div
+                          className={`px-4 py-2 rounded-xl text-sm font-semibold border-2 ${
+                            candidate.suggestion === "Highly Recommended"
+                              ? "bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 border-green-300 dark:border-green-600"
+                              : candidate.suggestion === "Recommended"
+                                ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-600"
+                                : candidate.suggestion === "Consider"
+                                  ? "bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 border-yellow-300 dark:border-yellow-600"
+                                  : "bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 border-red-300 dark:border-red-600"
+                          }`}
+                        >
+                          {candidate.suggestion}
+                        </div>
+                        <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
+                          {candidate.overall_score}
+                        </div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">
+                          Overall Score
+                        </div>
                       </div>
                     </div>
 
-                    {/* Interview Details */}
-                    <div className="bg-muted rounded-lg p-3 mb-4">
-                      <div className="grid grid-cols-2 gap-2 text-xs">
+                    {/* Department and Interviewer Info */}
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-4">
+                      <div className="space-y-3">
                         <div>
-                          <span className="text-muted-foreground">
-                            Interviewer:
-                          </span>
-                          <p className="font-medium text-foreground">
+                          <span className="text-gray-500 dark:text-gray-400 text-sm block">Department & Role</span>
+                          <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                            {candidate.department} • {candidate.applied_role}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-gray-500 dark:text-gray-400 text-sm block">Interviewer</span>
+                          <p className="font-semibold text-gray-900 dark:text-white text-sm">
                             {candidate.interviewer}
                           </p>
                         </div>
-                        <div>
-                          <span className="text-muted-foreground">
-                            Duration:
-                          </span>
-                          <p className="font-medium text-foreground">
-                            {candidate.duration} hrs
-                          </p>
-                        </div>
-                        <div className="col-span-2">
-                          <span className="text-muted-foreground">Date:</span>
-                          <p className="font-medium text-foreground">
-                            {candidate.interview_date}
-                          </p>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <span className="text-gray-500 dark:text-gray-400 text-sm block">Duration</span>
+                            <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                              {candidate.duration} hrs
+                            </p>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 dark:text-gray-400 text-sm block">Scheduled</span>
+                            <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                              {candidate.scheduled_date}
+                            </p>
+                            <p className="text-gray-600 dark:text-gray-400 text-xs">
+                              {candidate.scheduled_time}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Scores Section */}
-                    <div className="space-y-3 mb-4">
-                      {/* Overall Score */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-foreground">
-                            Overall Score
-                          </span>
-                          <span className="text-xs font-bold text-primary">
-                            {candidate.overall_score}
-                          </span>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              candidate.overall_score >= 90
-                                ? "bg-green-500"
-                                : candidate.overall_score >= 80
-                                  ? "bg-blue-500"
-                                  : candidate.overall_score >= 70
-                                    ? "bg-yellow-500"
-                                    : "bg-red-500"
-                            }`}
-                            style={{ width: `${candidate.overall_score}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Integrity Score */}
-                      <div>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium text-foreground">
-                            Integrity Score
-                          </span>
-                          <span className="text-xs font-bold text-green-600">
-                            {candidate.integrity_score}
-                          </span>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2">
-                          <div
-                            className={`h-2 rounded-full ${
-                              candidate.integrity_score >= 85
-                                ? "bg-green-500"
-                                : candidate.integrity_score >= 70
-                                  ? "bg-yellow-500"
-                                  : "bg-red-500"
-                            }`}
-                            style={{ width: `${candidate.integrity_score}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Technical Metrics */}
-                    <div className="flex items-center justify-between pt-3 border-t border-border">
-                      <div className="flex items-center space-x-4">
-                        {/* Connection Issues */}
-                        <div className="text-center">
-                          <div
-                            className={`text-xs font-bold ${
-                              parseInt(candidate.connect_disconnect) > 2
-                                ? "text-red-600"
-                                : "text-green-600"
-                            }`}
-                          >
-                            {candidate.connect_disconnect}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">
-                            Disconnects
-                          </div>
-                        </div>
-
-                        {/* UFM Count */}
-                        <div className="text-center">
-                          <div
-                            className={`text-xs font-bold cursor-help ${
-                              parseInt(candidate.ufm_count) > 0
-                                ? "text-red-600"
-                                : "text-green-600"
-                            }`}
-                            title={candidate.ufm_list.join(", ")}
-                          >
-                            {candidate.ufm_count}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">
-                            UFM
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* View Details Button */}
-                      <button className="px-3 py-1 bg-primary text-primary-foreground rounded-md text-xs font-medium hover:bg-primary/90 transition-colors">
-                        View Details
-                      </button>
-                    </div>
+                    {/* View Details Button */}
+                    <button className="w-full mt-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 transition-all duration-200 group-hover:shadow-lg">
+                      View Full Report
+                    </button>
                   </div>
                 ))}
               </div>
@@ -1252,102 +1274,141 @@ export default function Report() {
                     <h4 className="font-medium text-foreground">
                       Core Competency Analysis
                     </h4>
-                    <div className="bg-muted rounded-lg p-6">
-                      <h5 className="font-medium text-foreground mb-4 text-center">
-                        Required vs Achieved
+                    <div className="bg-white dark:bg-gray-900/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                      <h5 className="font-semibold text-foreground mb-6 text-center text-lg">
+                        Core Competency Analysis
                       </h5>
                       <div className="h-80">
                         <ResponsiveContainer width="100%" height="100%">
                           <RadarChart
                             data={[
                               {
-                                competency: "Communication Clarity",
-                                required: 8,
-                                achieved: 7.5,
+                                competency: "Communication",
+                                required: 8.0,
+                                ai_score: 7.5,
+                                interviewer_score: 7.8,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Cognitive Thinking & Reasoning",
-                                required: 9,
-                                achieved: 8.2,
+                                competency: "Cognitive Thinking",
+                                required: 9.0,
+                                ai_score: 8.2,
+                                interviewer_score: 8.0,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Technical / Domain Expertise",
+                                competency: "Technical Skills",
                                 required: 8.5,
-                                achieved: 7.8,
+                                ai_score: 7.8,
+                                interviewer_score: 8.1,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Adaptability & Learning Agility",
-                                required: 7,
-                                achieved: 8.1,
+                                competency: "Adaptability",
+                                required: 7.0,
+                                ai_score: 8.1,
+                                interviewer_score: 7.9,
                                 fullMark: 10,
                               },
                               {
-                                competency: "Execution Ownership",
-                                required: 8,
-                                achieved: 7.3,
+                                competency: "Execution",
+                                required: 8.0,
+                                ai_score: 7.3,
+                                interviewer_score: 7.6,
                                 fullMark: 10,
                               },
                             ]}
+                            margin={{ top: 40, right: 40, bottom: 40, left: 40 }}
                           >
-                            <PolarGrid />
+                            <PolarGrid
+                              stroke="#e5e7eb"
+                              strokeWidth={1}
+                            />
                             <PolarAngleAxis
                               dataKey="competency"
                               tick={{
-                                fontSize: 10,
-                                fill: "hsl(var(--foreground))",
+                                fontSize: 13,
+                                fill: "#374151",
+                                fontWeight: 600,
                               }}
                             />
                             <PolarRadiusAxis
                               angle={90}
                               domain={[0, 10]}
                               tick={{
-                                fontSize: 10,
-                                fill: "hsl(var(--muted-foreground))",
+                                fontSize: 11,
+                                fill: "#6b7280",
                               }}
                               tickCount={6}
+                              stroke="#9ca3af"
+                              strokeOpacity={0.7}
                             />
                             <Radar
                               name="Required"
                               dataKey="required"
-                              stroke="#22c55e"
-                              fill="#22c55e"
-                              fillOpacity={0.1}
+                              stroke="#059669"
+                              fill="none"
                               strokeWidth={3}
-                              strokeDasharray="5 5"
+                              strokeDasharray="6 3"
+                              dot={{ fill: "#059669", strokeWidth: 2, r: 5 }}
                             />
                             <Radar
-                              name="Candidate Score"
-                              dataKey="achieved"
-                              stroke="#1f2937"
-                              fill="#1f2937"
-                              fillOpacity={0.3}
+                              name="AI Score"
+                              dataKey="ai_score"
+                              stroke="#7c3aed"
+                              fill="#7c3aed"
+                              fillOpacity={0.1}
                               strokeWidth={3}
+                              dot={{ fill: "#7c3aed", strokeWidth: 2, r: 5 }}
+                            />
+                            <Radar
+                              name="Interviewer Score"
+                              dataKey="interviewer_score"
+                              stroke="#2563eb"
+                              fill="#2563eb"
+                              fillOpacity={0.1}
+                              strokeWidth={3}
+                              dot={{ fill: "#2563eb", strokeWidth: 2, r: 5 }}
                             />
                             <Tooltip
                               contentStyle={{
-                                backgroundColor: "hsl(var(--card))",
-                                border: "1px solid hsl(var(--border))",
+                                backgroundColor: "white",
+                                border: "1px solid #e5e7eb",
                                 borderRadius: "8px",
-                                fontSize: "12px",
+                                fontSize: "13px",
+                                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                                padding: "12px",
+                              }}
+                              labelStyle={{
+                                color: "#374151",
+                                fontWeight: "600",
+                                marginBottom: "6px",
                               }}
                             />
                           </RadarChart>
                         </ResponsiveContainer>
                       </div>
-                      <div className="flex justify-center space-x-8 mt-4">
+                      <div className="flex justify-center flex-wrap gap-6 mt-6">
                         <div className="flex items-center space-x-2">
-                          <div className="w-4 h-1 bg-green-500 border-2 border-green-500 border-dashed" />
-                          <span className="text-sm text-muted-foreground">
+                          <div className="w-6 h-3 border-2 border-emerald-600 rounded-sm"
+                               style={{
+                                 background: "repeating-linear-gradient(90deg, #059669 0, #059669 6px, transparent 6px, transparent 9px)",
+                                 borderStyle: "dashed"
+                               }} />
+                          <span className="text-sm font-semibold text-gray-700">
                             Required
                           </span>
                         </div>
                         <div className="flex items-center space-x-2">
-                          <div className="w-4 h-1 bg-gray-800" />
-                          <span className="text-sm text-muted-foreground">
-                            Candidate Score
+                          <div className="w-6 h-3 bg-violet-600 rounded-sm" />
+                          <span className="text-sm font-semibold text-gray-700">
+                            AI Score
+                          </span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <div className="w-6 h-3 bg-blue-600 rounded-sm" />
+                          <span className="text-sm font-semibold text-gray-700">
+                            Interviewer Score
                           </span>
                         </div>
                       </div>
@@ -2667,6 +2728,17 @@ export default function Report() {
                       metric: "Technical Assessment",
                       score: 85,
                       feedback: "Good at evaluating technical skills",
+                    },
+                    {
+                      metric: "On-time Start %",
+                      score: selectedInterviewer.on_time_start,
+                      feedback: selectedInterviewer.on_time_start >= 95
+                        ? "Excellent punctuality - consistently starts on time"
+                        : selectedInterviewer.on_time_start >= 90
+                        ? "Good punctuality - usually starts on time"
+                        : selectedInterviewer.on_time_start >= 80
+                        ? "Fair punctuality - occasional delays"
+                        : "Needs improvement - frequent delays",
                     },
                   ].map((item, index) => (
                     <div key={index} className="p-3 bg-muted rounded-lg">
